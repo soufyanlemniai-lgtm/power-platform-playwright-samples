@@ -237,8 +237,9 @@ npx playwright test --config .\playwright.config.ts --project=model-driven-app
 
 For VS Code, open the repository folder and use the **Testing** panel with
 `packages/e2e-tests/playwright.config.ts` selected. In the **Playwright** section, enable only the
-`model-driven-app` project. The extension loads the config without a project, so a missing Maker
-Portal state is reported as a warning instead of stopping its test server. **Playwright Test for VS Code**
+`model-driven-app` project. The startup authentication check only runs for CLI `playwright test`
+runs; the extension uses the same state files under `packages/e2e-tests/.playwright-ms-auth`, so
+run `npm run auth:mda:headful -- --manual` first. **Playwright Test for VS Code**
 (`ms-playwright.playwright`) is already recommended by `.vscode/extensions.json`.
 Listing tests does not launch the app; running them requires a valid MDA authentication state.
 The tests use Playwright's Chromium, independently of Edge used for authentication.

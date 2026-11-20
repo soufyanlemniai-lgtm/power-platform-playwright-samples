@@ -15,15 +15,19 @@ import { validateAuthState } from './utils/validate-auth-state';
 // Load environment variables from .env file
 dotenv.config({ path: path.resolve(__dirname, '.env') });
 
+// Auth state otherwise resolves from the working directory, which differs when the VS Code
+// extension starts Playwright from the repository root.
+if (!process.env.MS_AUTH_OUTPUT_DIR) {
+  process.env.MS_AUTH_OUTPUT_DIR = path.resolve(__dirname, '.playwright-ms-auth');
+}
+
 const playwrightTestRunName = 'Playwright Power Platform E2E Tests';
 
-// Check all required environment variables
-// Skip storage state validation in CI, when listing files, or in worker processes
+// Validate storage state only for CLI `playwright test` runs. The VS Code extension and its
+// loader processes also load this config; exiting there stalls the extension's test server.
 const isMainProcess = !process.env.TEST_WORKER_INDEX && !process.env.PLAYWRIGHT_WORKER;
-// The VS Code extension loads this config through `playwright test-server` without --project,
-// so exiting here would close its connection. Report the problem; runs still need valid state.
-const isTestServer = process.argv.includes('test-server');
-if (!process.argv.includes('list-files') && !process.env.CI && isMainProcess) {
+const isCliTestRun = process.argv[2] === 'test';
+if (isCliTestRun && !process.argv.includes('list-files') && !process.env.CI && isMainProcess) {
   try {
     const validationResult = validateAuthState();
 
@@ -31,9 +35,7 @@ if (!process.argv.includes('list-files') && !process.env.CI && isMainProcess) {
       console.log('===========================================================');
       console.error(`❌ ${validationResult.message}`);
       console.log('===========================================================');
-      if (!isTestServer) {
-        process.exit(1);
-      }
+      process.exit(1);
     }
   } catch (error: any) {
     // In case auth config is incomplete (e.g., missing KeyVault vars in CI), skip validation
