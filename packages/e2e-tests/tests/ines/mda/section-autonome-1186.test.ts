@@ -61,7 +61,10 @@ const test = base.extend<{
         );
         const id = await page.evaluate(
           async ({ entity, name, type }) => {
-            const Xrm = (window as Window & { Xrm: SectionXrm }).Xrm;
+            const Xrm = (window as Window & { Xrm?: SectionXrm }).Xrm;
+            if (!Xrm) {
+              throw new Error('Xrm object not available');
+            }
             const result = await Xrm.WebApi.createRecord(entity, {
               etn_name: name,
               etn_type_section: type,
@@ -81,7 +84,10 @@ const test = base.extend<{
           createdIds.map((id) =>
             page.evaluate(
               async ({ entity, id }) => {
-                const Xrm = (window as Window & { Xrm: SectionXrm }).Xrm;
+                const Xrm = (window as Window & { Xrm?: SectionXrm }).Xrm;
+                if (!Xrm) {
+                  throw new Error('Xrm object not available');
+                }
                 await Xrm.WebApi.deleteRecord(entity, id);
               },
               { entity: ENTITY_NAME, id }
@@ -180,7 +186,10 @@ async function selectChoice(control: Locator, option: ChoiceOption, language: nu
 async function readSection(page: Page, id: string): Promise<SectionSnapshot> {
   return page.evaluate(
     ({ entity, id }) => {
-      const Xrm = (window as Window & { Xrm: SectionXrm }).Xrm;
+      const Xrm = (window as Window & { Xrm?: SectionXrm }).Xrm;
+      if (!Xrm) {
+        throw new Error('Xrm object not available');
+      }
       return Xrm.WebApi.retrieveRecord(entity, id, '?$select=etn_name,etn_type_section,modifiedon');
     },
     { entity: ENTITY_NAME, id }

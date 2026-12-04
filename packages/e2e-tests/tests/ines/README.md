@@ -39,7 +39,7 @@ Depuis la racine du depot, dans PowerShell :
 
 ```powershell
 Set-Location .\packages\e2e-tests
-npm run auth:mda:headful
+npm run auth:mda:headful -- --manual
 npm run build
 npx playwright test --project=model-driven-app --grep "smoke tests" --headed
 ```
